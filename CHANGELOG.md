@@ -5,6 +5,13 @@ versioning: SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- Anchor card, **Recenter**: when the boat had barely swung, the circle was recentred on
+  the boat instead of the anchor (a small cloud of GPS noise around the boat passed for a
+  swing). The swing must now span at least 10 m, fit a circle of at least 10 m and lie on
+  it; otherwise the card says *Not enough swing* and offers to place the anchor by hand
+  (ovander/ha-vigie#129).
+
 ### Documentation
 - *Turn on the boat's track*: where the option is in the traffic map's editor, and how on
   the ready-made dashboard (take control first); a troubleshooting row
