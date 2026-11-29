@@ -18,6 +18,8 @@ barely swung. Works with Vigie 0.3.0-beta.1 or later, as before.
   (ovander/ha-vigie#129).
 
 ### Documentation
+- *Anchor card buttons: when they work* (each button, when it is greyed out and why) and
+  *How Recenter finds the anchor*, in plain words.
 - *Turn on the boat's track*: where the option is in the traffic map's editor, and how on
   the ready-made dashboard (take control first); a troubleshooting row
   (ovander/ha-vigie#112).
