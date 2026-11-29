@@ -5,6 +5,13 @@ versioning: SemVer.
 
 ## [Unreleased]
 
+### Added
+- Anchor card, **Recenter**: the question shows the **measured swing** (anchor to GPS
+  antenna, from the fitted circle) and offers **Recenter, radius N m**, the swing plus a
+  10 m margin rounded up to the radius step, to set the watch radius in the same step.
+  Vigie has no chain length: this is how the radius follows the chain really out
+  (ovander/ha-vigie#131).
+
 ## [0.2.0-beta.7] - 2026-11-29
 
 *Recenter* on the anchor card no longer puts the anchor on the boat when the boat has

@@ -106,3 +106,15 @@ export function metresBetween(lat1: number, lon1: number, lat2: number, lon2: nu
   const cos = Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180);
   return Math.hypot((lat2 - lat1) * M_PER_DEG, (lon2 - lon1) * M_PER_DEG * cos);
 }
+
+/** Margin added to the measured swing for the suggested watch radius: GPS noise (±5–10 m). */
+export const SWING_MARGIN_M = 10;
+
+/**
+ * A watch radius from the measured swing (ovander/ha-vigie#131): the swing plus
+ * `SWING_MARGIN_M`, rounded up to the radius step and kept within its limits.
+ */
+export function suggestRadius(swingM: number, limits: { min: number; max: number; step: number }): number {
+  const raw = Math.ceil((swingM + SWING_MARGIN_M) / limits.step) * limits.step;
+  return Math.min(limits.max, Math.max(limits.min, raw));
+}

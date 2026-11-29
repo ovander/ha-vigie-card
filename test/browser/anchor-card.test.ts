@@ -316,6 +316,37 @@ describe("F-ACARD-12 recenter on the swing (OD-39 A)", () => {
     expect(one(card, ".recenter-confirm")).toBeNull();
   });
 
+  it("F-ACARD-12 shows the measured swing and recenters with a radius from it (#131)", async () => {
+    const { card, calls } = await mount(offset());
+    one(card, ".recenter")!.click();
+    await settle(card);
+    const swing = /Measured swing: (\d+) m/.exec(text(one(card, ".recenter-confirm .swing")));
+    expect(swing).not.toBeNull();
+    const measured = Number(swing![1]);
+    const button = one(card, ".recenter-confirm .apply-radius");
+    expect(button).not.toBeNull();
+    const radius = Number(/radius (\d+) m/.exec(text(button))![1]);
+    expect(radius % 5).toBe(0);
+    expect(radius).toBeGreaterThanOrEqual(measured + 9); // swing + 10 m, rounded to the step
+    expect(radius).toBeLessThanOrEqual(measured + 15);
+    button!.click();
+    await settle(card);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].data).toMatchObject({ config_entry_id: "entry-garnet", keep_since: true, radius });
+  });
+
+  it("F-ACARD-13 placed by hand: no measured swing, no radius offered", async () => {
+    const { card } = await mount(offset());
+    one(card, ".move")!.click();
+    await settle(card);
+    const map = card.anchorMap!.map;
+    map.fire("click", { latlng: map.getCenter() });
+    await settle(card);
+    expect(one(card, ".recenter-confirm")).not.toBeNull();
+    expect(one(card, ".recenter-confirm .swing")).toBeNull();
+    expect(one(card, ".recenter-confirm .apply-radius")).toBeNull();
+  });
+
   it("F-ACARD-12 too soon: says so and offers to place the anchor by hand", async () => {
     const { card, calls } = await mount(offset(5));
     one(card, ".recenter")!.click();
@@ -463,7 +494,9 @@ describe("F-ACARD-10 calls", () => {
       if (call.domain === "vigie" && Object.keys(call.data!).length === 1) {
         expect(call.data).toEqual({ config_entry_id: "entry-garnet" }); // dropping again (WP35)
       } else if (call.domain === "vigie") {
-        expect(Object.keys(call.data!).sort()).toEqual(["config_entry_id", "keep_since", "latitude", "longitude"]);
+        // Recentering, with a radius from the measured swing or not (#131)
+        const keys = Object.keys(call.data!).filter((k) => k !== "radius").sort();
+        expect(keys).toEqual(["config_entry_id", "keep_since", "latitude", "longitude"]);
         expect(call.data!.keep_since).toBe(true);
       } else {
         expect(Object.keys(call.data ?? {}).every((k) => k === "entity_id" || k === "value")).toBe(true);

@@ -1,7 +1,7 @@
 // U-ACARD-09: where the anchor is, from the swing track (TEST §3.9, SPEC §9.8, OD-39)
 import { describe, expect, it } from "vitest";
 
-import { fitAnchor } from "../../src/anchor-fit";
+import { fitAnchor, suggestRadius } from "../../src/anchor-fit";
 import { displace, METRES_PER_NM } from "../../src/geo";
 
 const LAT0 = 43.5;
@@ -77,5 +77,23 @@ describe("U-ACARD-09 anchor from the swing", () => {
     it("a swing circle under 10 m is not trusted", () => {
       expect(fitAnchor(arc(0, 180, 8, 5), new Date(ARMED), new Date(NOW), 50)).toMatchObject({ ok: false, reason: "small_arc" });
     });
+  });
+});
+
+describe("U-ACARD-10 watch radius from the measured swing (ovander/ha-vigie#131)", () => {
+  const LIMITS = { min: 10, max: 500, step: 5 };
+  it.each([
+    [32, 45], // 32 + 10 = 42, up to the step
+    [30, 40], // exactly on a step
+    [0.4, 15], // never under the swing plus the margin
+    [495, 500], // within the limits
+    [5, 15],
+  ])("swing %d m → radius %d m", (swing, radius) => {
+    expect(suggestRadius(swing, LIMITS)).toBe(radius);
+  });
+
+  it("follows the radius entity's step and minimum", () => {
+    expect(suggestRadius(12, { min: 30, max: 500, step: 10 })).toBe(30);
+    expect(suggestRadius(33, { min: 10, max: 500, step: 10 })).toBe(50);
   });
 });
