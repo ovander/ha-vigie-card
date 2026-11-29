@@ -278,7 +278,7 @@ swung:
 
 - at least **10 minutes** at anchor and **20 track points**;
 - the track **spans at least 10 m** and covers **at least a quarter turn** (90°) of the circle;
-- the circle is **10 m or more** across its radius and **no wider than the watch's
+- the circle's radius is **10 m or more** and **no larger than the watch's
   radius**, and the points lie on it (average gap at most 20 % of the radius).
 
 A boat lying still only shows GPS noise (±3–5 m) around itself, which would put the
