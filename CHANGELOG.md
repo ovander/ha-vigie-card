@@ -8,7 +8,15 @@ versioning: SemVer.
 ## [0.2.0-beta.7] - 2026-11-29
 
 *Recenter* on the anchor card no longer puts the anchor on the boat when the boat has
-barely swung. Works with Vigie 0.3.0-beta.1 or later, as before.
+barely swung, and now shows the measured swing with a watch radius from it. Works with
+Vigie 0.3.0-beta.1 or later (0.4.0-beta.1 for recentering), as before.
+
+### Added
+- Anchor card, **Recenter**: the question shows the **measured swing** (anchor to GPS
+  antenna, from the fitted circle) and offers **Recenter, radius N m**, the swing plus a
+  10 m margin rounded up to the radius step, to set the watch radius in the same step.
+  Vigie has no chain length: this is how the radius follows the chain really out
+  (ovander/ha-vigie#131).
 
 ### Fixed
 - Anchor card, **Recenter**: when the boat had barely swung, the circle was recentred on

@@ -13,7 +13,7 @@ import leafletCss from "leaflet/dist/leaflet.css?raw";
 import { css, html, LitElement, nothing, type PropertyValues, unsafeCSS } from "lit";
 
 import { type VigieAnchorCardConfig, validateAnchorConfig } from "./anchor-config";
-import { fitAnchor, metresBetween, MIN_MINUTES } from "./anchor-fit";
+import { fitAnchor, metresBetween, MIN_MINUTES, suggestRadius } from "./anchor-fit";
 import { AnchorMap, type AnchorMapView } from "./anchor-map";
 import {
   type AnchorReading,
@@ -51,7 +51,7 @@ export interface AnchorHass {
 type Recenter =
   | { step: "message"; text: string }
   | { step: "pick" }
-  | { step: "confirm"; lat: number; lon: number };
+  | { step: "confirm"; lat: number; lon: number; swingM?: number };
 
 export class VigieAnchorCard extends LitElement {
   static override properties = {
@@ -183,7 +183,7 @@ export class VigieAnchorCard extends LitElement {
     const radius = r.anchor?.radius_m ?? r.radius.value ?? 0;
     const fit = r.armedAt ? fitAnchor(this._track, r.armedAt, new Date(), radius) : null;
     if (fit?.ok) {
-      this._recenter = { step: "confirm", lat: fit.lat, lon: fit.lon };
+      this._recenter = { step: "confirm", lat: fit.lat, lon: fit.lon, swingM: fit.radiusM };
     } else {
       const reason = fit?.reason ?? "too_soon";
       const text =
@@ -215,11 +215,13 @@ export class VigieAnchorCard extends LitElement {
   }
 
   /** The fourth call (OD-39): Vigie moves the circle and keeps the time at anchor. */
-  private _applyRecenter(lat: number, lon: number): void {
+  private _applyRecenter(lat: number, lon: number, radius?: number): void {
     const entry = this._entryId();
     this._endRecenter();
     if (!entry) return;
-    void this._call("vigie", "drop_anchor", { config_entry_id: entry, latitude: lat, longitude: lon, keep_since: true });
+    const data: Record<string, unknown> = { config_entry_id: entry, latitude: lat, longitude: lon, keep_since: true };
+    if (radius !== undefined) data.radius = radius; // from the measured swing (#131)
+    void this._call("vigie", "drop_anchor", data);
   }
 
   private _setRadius(value: number): void {
@@ -389,12 +391,24 @@ export class VigieAnchorCard extends LitElement {
     if (rc.step === "pick") {
       return html`<div class="move-hint confirm"><span>${t("anchor_card.move_hint")}</span>${cancel}</div>`;
     }
-    const anchor = this._reading().anchor;
+    const reading = this._reading();
+    const anchor = reading.anchor;
     const distance = anchor ? Math.round(metresBetween(anchor.lat, anchor.lon, rc.lat, rc.lon)) : 0;
+    // The measured swing, and a watch radius from it (#131); none when placed by hand
+    const swing = rc.swingM;
+    const current = anchor?.radius_m ?? reading.radius.value;
+    const suggested = swing === undefined ? null : suggestRadius(swing, reading.radius);
+    const metres = (v: number) => `${formatNumber(this._language, v, 0)} ${t("unit_m")}`;
     return html`<div class="recenter-confirm confirm" role="alertdialog">
       <span>${t("anchor_card.recenter_confirm", { boat: this._boatName(), distance })}</span>
+      ${swing === undefined ? nothing : html`<span class="swing">${t("anchor_card.swing_measured", { swing: metres(swing) })}</span>`}
       ${cancel}
       <button class="apply" @click=${() => this._applyRecenter(rc.lat, rc.lon)}>${t("anchor_card.recenter_apply")}</button>
+      ${suggested === null || suggested === current
+        ? nothing
+        : html`<button class="apply-radius" @click=${() => this._applyRecenter(rc.lat, rc.lon, suggested)}>
+            ${t("anchor_card.recenter_with_radius", { radius: metres(suggested) })}
+          </button>`}
     </div>`;
   }
 

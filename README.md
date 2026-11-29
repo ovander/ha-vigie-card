@@ -16,8 +16,8 @@ Two dashboard cards for Home Assistant, companions of the
 > Assistant 2026.2.3 with Vigie's bench scenarios and with map tiles in the owner's lab;
 > the anchor card works, with its swing track and visual editor; the ready-made dashboard
 > works (from 0.2.0-beta.4); *Drop again here* during a drag alarm from 0.2.0-beta.5; the
-> boat's track on the traffic map from 0.2.0-beta.6; *Recenter* checked against GPS noise
-> from 0.2.0-beta.7. The on-board checks are still to do.
+> boat's track on the traffic map from 0.2.0-beta.6; *Recenter* checked against GPS noise,
+> with the measured swing and a radius from it, from 0.2.0-beta.7. The on-board checks are still to do.
 
 ## Traffic map: what it shows
 
@@ -257,7 +257,7 @@ A second card in the same download, for the anchor watch in the cockpit:
 | **Drop anchor here** | watch off | no GPS position (*No GPS position*) | Anchor at the **boat's position**, with the current radius |
 | **Raise anchor** | watch on | never | Stops the watch, after a confirmation |
 | **Radius − / +** | watch on | at the limit (10 m or 500 m), or radius unknown | Radius by 5 m; applies at once |
-| **Recenter** | watch on | an alarm is on, or the card cannot find the boat's Vigie device | The anchor from the swing (below). Even when active it may answer *Too soon* (under 10 min at anchor), *Not enough swing* or *The swing does not fit a circle inside the radius*, and offer *Place it by hand* |
+| **Recenter** | watch on | an alarm is on, or the card cannot find the boat's Vigie device | The anchor from the swing (below), with the measured swing and an offer to set the radius from it. Even when active it may answer *Too soon* (under 10 min at anchor), *Not enough swing* or *The swing does not fit a circle inside the radius*, and offer *Place it by hand* |
 | **Move the anchor** | watch on | an alarm is on, or no Vigie device | The **next tap on the map** is the anchor (not the boat) |
 | **Drop again here** | **during an alarm only** | *Position lost* (nowhere to drop), no GPS position, or no Vigie device | Clears the alarm and centres a new circle on the boat, after a warning |
 
@@ -286,6 +286,18 @@ A boat lying still only shows GPS noise (±3–5 m) around itself, which would p
 swing with the wind or the tide, or use **Move the anchor** and tap where the anchor is.
 Either way the new circle is drawn dashed with its distance from the current one, and
 nothing changes until you confirm; the time at anchor and the radius are kept.
+
+#### The measured swing and the watch radius
+
+Vigie does not know your chain length: you set the watch radius yourself (chain out plus
+boat length plus a margin for GPS noise). *Recenter* measures what the chain really gives:
+the radius of the fitted circle is the distance from the anchor to the GPS antenna. The
+question shows it, for example *Measured swing: 32 m*, and offers a second button,
+**Recenter, radius 45 m**: the measured swing plus a 10 m margin, rounded up to the radius
+step (5 m), within 10–500 m. Choose **Recenter** to keep your radius, or the second
+button to set it from the swing in the same step. It is not offered when it equals your
+radius, nor after **Move the anchor** (placing it by hand measures nothing). Let out more
+chain later? Recenter again once the boat has swung on it.
 
 These buttons are the only actions either card takes, through Home Assistant; the traffic
 map never changes anything. To drop the anchor at a position read on the chartplotter,
