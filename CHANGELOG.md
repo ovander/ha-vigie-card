@@ -5,6 +5,11 @@ versioning: SemVer.
 
 ## [Unreleased]
 
+## [0.2.0-beta.7] - 2026-11-29
+
+*Recenter* on the anchor card no longer puts the anchor on the boat when the boat has
+barely swung. Works with Vigie 0.3.0-beta.1 or later, as before.
+
 ### Fixed
 - Anchor card, **Recenter**: when the boat had barely swung, the circle was recentred on
   the boat instead of the anchor (a small cloud of GPS noise around the boat passed for a
@@ -13,6 +18,8 @@ versioning: SemVer.
   (ovander/ha-vigie#129).
 
 ### Documentation
+- *Anchor card buttons: when they work* (each button, when it is greyed out and why) and
+  *How Recenter finds the anchor*, in plain words.
 - *Turn on the boat's track*: where the option is in the traffic map's editor, and how on
   the ready-made dashboard (take control first); a troubleshooting row
   (ovander/ha-vigie#112).
@@ -20,6 +27,10 @@ versioning: SemVer.
   by their GitHub link and allow their pre-releases; the HACS steps stay for 2026.2 to
   2026.10; the resource path `/local/community/…`; *Advanced mode* only before 2026.6
   (ovander/ha-vigie#116).
+
+### Changed
+- CI and release builds run on Ubuntu 24.04: the Playwright version used for the browser
+  tests has no Chromium for Ubuntu 26.04, which GitHub's `ubuntu-latest` now is.
 
 ## [0.2.0-beta.6] - 2026-11-15
 
@@ -161,7 +172,8 @@ that sandbox); the check with real map tiles and on board is still to do.
   release (first view at world zoom, label flicker, popup pushed out of view, decimal
   separator, blank editor), each covered by a test.
 
-[Unreleased]: https://github.com/ovander/ha-vigie-card/compare/v0.2.0-beta.6...HEAD
+[Unreleased]: https://github.com/ovander/ha-vigie-card/compare/v0.2.0-beta.7...HEAD
+[0.2.0-beta.7]: https://github.com/ovander/ha-vigie-card/compare/v0.2.0-beta.6...v0.2.0-beta.7
 [0.2.0-beta.6]: https://github.com/ovander/ha-vigie-card/compare/v0.2.0-beta.5...v0.2.0-beta.6
 [0.2.0-beta.5]: https://github.com/ovander/ha-vigie-card/compare/v0.2.0-beta.4...v0.2.0-beta.5
 [0.2.0-beta.4]: https://github.com/ovander/ha-vigie-card/compare/v0.2.0-beta.3...v0.2.0-beta.4

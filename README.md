@@ -16,7 +16,8 @@ Two dashboard cards for Home Assistant, companions of the
 > Assistant 2026.2.3 with Vigie's bench scenarios and with map tiles in the owner's lab;
 > the anchor card works, with its swing track and visual editor; the ready-made dashboard
 > works (from 0.2.0-beta.4); *Drop again here* during a drag alarm from 0.2.0-beta.5; the
-> boat's track on the traffic map from 0.2.0-beta.6. The on-board checks are still to do.
+> boat's track on the traffic map from 0.2.0-beta.6; *Recenter* checked against GPS noise
+> from 0.2.0-beta.7. The on-board checks are still to do.
 
 ## Traffic map: what it shows
 
@@ -248,6 +249,43 @@ A second card in the same download, for the anchor watch in the cockpit:
   first, with the distance from the current anchor, then clears the alarm and centres a new
   circle, with the current radius, on the boat; the swing track starts again. Disabled when
   the alarm is *Position lost* (no position to drop at).
+
+#### Anchor card buttons: when they work
+
+| Button | Shown | Greyed out when… | What it does |
+|---|---|---|---|
+| **Drop anchor here** | watch off | no GPS position (*No GPS position*) | Anchor at the **boat's position**, with the current radius |
+| **Raise anchor** | watch on | never | Stops the watch, after a confirmation |
+| **Radius − / +** | watch on | at the limit (10 m or 500 m), or radius unknown | Radius by 5 m; applies at once |
+| **Recenter** | watch on | an alarm is on, or the card cannot find the boat's Vigie device | The anchor from the swing (below). Even when active it may answer *Too soon* (under 10 min at anchor), *Not enough swing* or *The swing does not fit a circle inside the radius*, and offer *Place it by hand* |
+| **Move the anchor** | watch on | an alarm is on, or no Vigie device | The **next tap on the map** is the anchor (not the boat) |
+| **Drop again here** | **during an alarm only** | *Position lost* (nowhere to drop), no GPS position, or no Vigie device | Clears the alarm and centres a new circle on the boat, after a warning |
+
+Why a button is greyed out:
+
+- **An alarm is on:** *Recenter* and *Move the anchor* are blocked on purpose, since moving the
+  circle must never clear a drag alarm. Use *Drop again here* (or *Raise anchor*).
+- **No GPS position:** nothing can be dropped at the boat.
+- **No Vigie device:** the card's `switch` is not Vigie's anchor watch switch; pick
+  `switch.<boat>_anchor_watch` in the card's editor.
+
+#### How *Recenter* finds the anchor
+
+At anchor the boat swings around its anchor on a circle (chain plus boat length). The card
+takes the boat's track since the drop and looks for the circle that best fits it, by least
+squares: its centre is the anchor. It only trusts the result when the boat has really
+swung:
+
+- at least **10 minutes** at anchor and **20 track points**;
+- the track **spans at least 10 m** and covers **at least a quarter turn** (90°) of the circle;
+- the circle's radius is **10 m or more** and **no larger than the watch's
+  radius**, and the points lie on it (average gap at most 20 % of the radius).
+
+A boat lying still only shows GPS noise (±3–5 m) around itself, which would put the
+"anchor" on the boat: in that case the card says *Not enough swing*. Wait for the boat to
+swing with the wind or the tide, or use **Move the anchor** and tap where the anchor is.
+Either way the new circle is drawn dashed with its distance from the current one, and
+nothing changes until you confirm; the time at anchor and the radius are kept.
 
 These buttons are the only actions either card takes, through Home Assistant; the traffic
 map never changes anything. To drop the anchor at a position read on the chartplotter,
