@@ -47,4 +47,35 @@ describe("U-ACARD-09 anchor from the swing", () => {
     expect(fitAnchor(arc(0, 60, 30, 2), new Date(ARMED), new Date(NOW), 50)).toMatchObject({ ok: false, reason: "small_arc" });
     expect(fitAnchor(arc(0, 120, 80), new Date(ARMED), new Date(NOW), 50)).toMatchObject({ ok: false, reason: "implausible" });
   });
+
+  // ovander/ha-vigie#129: GPS noise around a boat that barely swung is not a swing
+  describe("never puts the anchor on the boat when the swing is GPS noise", () => {
+    const noisyArc = (swingDeg: number, noise: number) => {
+      let seed = 1;
+      const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+      return Array.from({ length: 40 }, (_, i) => {
+        const p = at(180 - swingDeg / 2 + (swingDeg * i) / 39, 30, ARMED + 60_000 + i * 30_000);
+        const cos = Math.cos((LAT0 * Math.PI) / 180);
+        return { ...p, lat: p.lat + (rand() * noise) / (60 * METRES_PER_NM), lon: p.lon + (rand() * noise) / (60 * METRES_PER_NM * cos) };
+      });
+    };
+
+    it.each([
+      ["no swing, ±4 m of noise", 0, 8],
+      ["10° of swing, ±3 m of noise", 10, 6],
+      ["30° of swing, ±3 m of noise", 30, 6],
+    ])("%s: refused as not enough swing", (_label, swing, noise) => {
+      expect(fitAnchor(noisyArc(swing, noise), new Date(ARMED), new Date(NOW), 50)).toMatchObject({ ok: false, reason: "small_arc" });
+    });
+
+    it("a real 120° swing with the same noise still finds the anchor within 5 m", () => {
+      const fit = fitAnchor(noisyArc(120, 6), new Date(ARMED), new Date(NOW), 50);
+      expect(fit.ok).toBe(true);
+      if (fit.ok) expect(metresBetween(fit, LAT0, LON0)).toBeLessThan(5);
+    });
+
+    it("a swing circle under 10 m is not trusted", () => {
+      expect(fitAnchor(arc(0, 180, 8, 5), new Date(ARMED), new Date(NOW), 50)).toMatchObject({ ok: false, reason: "small_arc" });
+    });
+  });
 });

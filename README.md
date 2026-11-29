@@ -236,9 +236,13 @@ A second card in the same download, for the anchor watch in the cockpit:
   the radius **−** / **+** by 5 m;
 - two buttons to put the circle where the anchor really is (the boat has dropped back by
   the time the watch is on): **Recenter**, after 10 minutes at anchor, on the centre of the
-  swing track; **Move the anchor**, by tapping the map. Both draw the new circle dashed and
-  ask before changing anything; the time at anchor and the radius are kept. Disabled while
-  the alarm is on. Needs Vigie 0.4.0-beta.1 or later.
+  swing track, once the boat has really swung (at least a quarter turn, over 10 m or more;
+  until then the card says *Not enough swing* and offers to place it by hand, since a boat
+  lying still only shows GPS noise around itself); **Move the anchor**, by tapping the map
+  where the anchor is (not the boat). Both draw the new circle dashed and ask before
+  changing anything; the time at anchor and the radius are kept. Disabled while the alarm
+  is on. *Drop anchor here* always puts the anchor at the boat's position. Needs Vigie
+  0.4.0-beta.1 or later.
 - during a drag alarm, **Drop again here**: the anchor has held again (re-anchored, or
   more chain out) and you want a new circle without raising the anchor first. It asks
   first, with the distance from the current anchor, then clears the alarm and centres a new
